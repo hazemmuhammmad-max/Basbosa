@@ -2645,6 +2645,7 @@ window.BS = (function(){
     else if (act === 'reset') {
       if (!window.confirm('هترجع كل حاجة زي الأصل و تمسح كل التعديلات اللي على الجهاز. متأكد؟')) return;
       BS.resetContent();
+      BS.renderMemEditor();
       buildSheet();
       BS.toast('رجعنا للأصل');
     }
@@ -2662,14 +2663,26 @@ window.BS = (function(){
     else if (act === 'delPromise') {
       C().promises.items.splice(i, 1); BS.renderPath('promises'); BS.persist();
     }
-    else if (act === 'memLeft') { moveItem(C().memories.items, i, i - 1); BS.renderMemories(); BS.persist(); }
-    else if (act === 'memRight') { moveItem(C().memories.items, i, i + 1); BS.renderMemories(); BS.persist(); }
+    else if (act === 'memLeft') { moveItem(C().memories.items, i, i - 1); syncMemories(i - 1); }
+    else if (act === 'memRight') { moveItem(C().memories.items, i, i + 1); syncMemories(i + 1); }
     else if (act === 'memDel') {
       if (!window.confirm('تحذف الصورة دي؟')) return;
       C().memories.items.splice(i, 1);
-      BS.renderMemories();
-      BS.persist();
+      syncMemories(i);
     }
+  }
+
+  /* every change to the photos goes through here: deck + counter + the edit gallery + storage,
+     all in the same tick, so nothing is left showing the old list */
+  function syncMemories(keepAt){
+    BS.renderMemories();                       /* the deck + the x/y counter */
+    if (typeof keepAt === 'number' && C().memories.items.length) {
+      BS.jumpTo(Math.max(0, Math.min(C().memories.items.length - 1, keepAt)));
+    }
+    BS.renderMemEditor();                      /* the photo list under the deck */
+    var sheet = $('#sheet');
+    if (sheet && sheet.classList.contains('open')) buildSheet();
+    BS.persist();                              /* and storage, same tick */
   }
 
   function onMemField(e){
@@ -2679,7 +2692,7 @@ window.BS = (function(){
     var m = C().memories.items[i];
     if (!m) return;
     m[el.dataset.mfield] = el.value;
-    if (i === 0) BS.position(true);
+    BS.position();          /* the caption under the deck belongs to the top card, whichever it is */
     BS.saveSoon();
   }
 
@@ -2721,15 +2734,21 @@ window.BS = (function(){
     if (!files || !files.length) return;
     var list = Array.prototype.slice.call(files);
     var pending = list.length, added = 0, skipped = 0, addedIdx = -1;
+    var total = list.length;
+    var label = document.querySelector('.mem-add .upload');
+    var labelTxt = label ? label.textContent : '';
+    function tickLabel(){
+      if (!label) return;
+      label.textContent = 'بنجهز… ' + (total - pending + (pending ? 1 : 0)) + ' من ' + total;
+    }
+    tickLabel();
     BS.toast('بنجهز الميديا…');
     e.target.value = '';
 
     function finish(){
-      if (--pending > 0) return;
-      BS.renderMemories();
-      BS.renderMemEditor();
-      BS.persist();
-      if (addedIdx >= 0) BS.jumpTo(addedIdx);
+      if (--pending > 0) { tickLabel(); return; }
+      if (label) label.textContent = labelTxt;
+      syncMemories(addedIdx);
       if (added) BS.toast('ضفنا ' + added + (skipped ? ' و سيبنا ' + skipped + ' كبير أوي' : '') + ' ✓');
       else if (skipped) BS.toast('الملف كبير — خليه أصغر من 8 ميجا للفيديو أو 6 للـGIF');
     }
