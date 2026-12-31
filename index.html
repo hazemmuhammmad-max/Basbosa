@@ -621,15 +621,13 @@ body.sheet-open{overflow:hidden}
 @keyframes burstUp{0%{opacity:0;transform:translateY(0) scale(.6)}18%{opacity:.95}100%{opacity:0;transform:translateY(-42vh) scale(1.1) rotate(var(--r,14deg))}}
 
 /* ============ sound toggle ============ */
-.snd{margin-inline-start:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+.snd{margin-inline-start:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
   background:rgba(255,252,248,.8);border:1px solid rgba(190,140,130,.26);color:var(--ink-2);cursor:pointer;
   transition:color .3s var(--ease),background .3s var(--ease)}
 .snd svg{width:16px;height:16px}
 .snd .sl{opacity:1;transition:opacity .3s}
 .snd[aria-pressed="true"]{color:var(--rose);background:rgba(255,246,241,.95)}
 .snd[aria-pressed="true"] .sl{opacity:0}
-.brandbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brandbar .brand{display:flex;align-items:center;gap:9px}
 @media (max-width:420px){.env-grid{grid-template-columns:1fr 1fr}.env-card{min-height:88px;padding:14px 10px}}
 </style>
 
@@ -676,11 +674,11 @@ body.sheet-open{overflow:hidden}
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1.1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         </span>
         <span class="brand-txt"><b data-k="meta.nick">بسبوسة</b><span data-k="meta.brand">Basmalty</span></span>
-      </div>
-      <span class="brand-side" data-k="meta.tagline">هدية صغيرة… و قلبي كله</span>
       <button class="snd" id="sndBtn" type="button" aria-pressed="false" aria-label="صوت">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/><path class="w1" d="M15.2 9.2a3.6 3.6 0 0 1 0 5.6"/><path class="w2" d="M17.8 6.9a7 7 0 0 1 0 10.2"/><path class="sl" d="M5 5l14 14"/></svg>
       </button>
+      </div>
+      <span class="brand-side" data-k="meta.tagline">هدية صغيرة… و قلبي كله</span>
     </div>
   </div>
 
