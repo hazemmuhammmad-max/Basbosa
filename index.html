@@ -55,6 +55,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 img{max-width:100%;display:block}
 ::selection{background:rgba(183,110,121,.22)}
+/* never let a card drag stretch or scroll the page sideways */
+html,body{overflow-x:clip;overscroll-behavior:none;max-width:100%}
+.deck{touch-action:pan-y;overscroll-behavior:contain}
 
 /* ============ background ============ */
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
@@ -63,18 +66,24 @@ img{max-width:100%;display:block}
   radial-gradient(1000px 900px at 50% 110%, #F3E2D3 0%, rgba(243,226,211,0) 60%),
   var(--paper);
 }
-.bg .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+.bg .orb{position:absolute;border-radius:50%;opacity:.55}
 .bg .o1{width:52vw;height:52vw;max-width:560px;max-height:560px;top:-14vh;right:-10vw;background:radial-gradient(circle at 30% 30%,#F3C9C4,#F3C9C400 70%);animation:float1 26s var(--ease-soft) infinite alternate}
 .bg .o2{width:46vw;height:46vw;max-width:520px;max-height:520px;bottom:-16vh;left:-12vw;background:radial-gradient(circle at 50% 50%,#EAD3BE,#EAD3BE00 70%);animation:float2 32s var(--ease-soft) infinite alternate}
 .bg .o3{width:34vw;height:34vw;max-width:380px;max-height:380px;top:38%;left:44%;background:radial-gradient(circle at 50% 50%,#F0DDE9,#F0DDE900 70%);animation:float3 38s var(--ease-soft) infinite alternate}
 @keyframes float1{to{transform:translate3d(-40px,60px,0) scale(1.08)}}
 @keyframes float2{to{transform:translate3d(50px,-50px,0) scale(1.06)}}
 @keyframes float3{to{transform:translate3d(-30px,-70px,0) scale(.94)}}
-.bg .grain{position:absolute;inset:-50%;opacity:.5;mix-blend-mode:multiply;
+.bg .grain{position:absolute;inset:-50%;opacity:.3;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");}
 .bg .specks{position:absolute;inset:0}
 .bg .specks i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.18;animation:drift linear infinite}
 @keyframes drift{0%{transform:translateY(10vh) translateX(0)}100%{transform:translateY(-110vh) translateX(30px)}}
+/* phones: keep the same look but stop the always-on background animation so scrolling stays smooth */
+@media (max-width:760px){
+  .bg .orb{animation:none}
+  .bg .specks{display:none}
+  .bg .grain{opacity:.22}
+}
 
 /* ============ gate ============ */
 .gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;
@@ -158,7 +167,7 @@ body.in .app{opacity:1}
 /* ============ nav ============ */
 .nav{position:sticky;top:14px;z-index:40;display:flex;justify-content:center;margin-bottom:clamp(22px,4vw,34px)}
 .nav-inner{position:relative;display:flex;align-items:center;gap:2px;padding:7px;border-radius:22px;
-  background:rgba(255,253,250,.82);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+  background:rgba(255,252,248,.94);
   border:1px solid rgba(255,255,255,.85);
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 30px -16px rgba(120,64,55,.4),0 2px 8px rgba(120,64,55,.06);
 }
@@ -197,7 +206,7 @@ body.in .app{opacity:1}
 
 /* ============ cards ============ */
 .card{position:relative;border-radius:var(--r-lg);padding:clamp(20px,3.6vw,32px);
-  background:var(--card);backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);
+  background:rgba(255,252,248,.93);contain:layout paint style;
   border:1px solid rgba(255,255,255,.8);
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset,var(--sh);
 }
@@ -245,14 +254,18 @@ body.in .app{opacity:1}
 .deck-inner{position:relative;aspect-ratio:4/5}
 @media (min-width:760px){.deck-inner{aspect-ratio:4/5}}
 .card-x{position:absolute;inset:0;border-radius:var(--r-md);overflow:hidden;background:#EFDCD2;
-  transform-origin:50% 88%;will-change:transform,opacity;backface-visibility:hidden;
-  box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(120,64,55,.55),0 8px 18px -14px rgba(120,64,55,.45);
+  transform-origin:50% 88%;backface-visibility:hidden;contain:paint;
+  box-shadow:0 1px 0 #fff inset,0 16px 34px -24px rgba(120,64,55,.55);
   transition:transform .46s var(--ease),opacity .46s var(--ease)}
 .card-x.no-anim{transition:none}
 .card-x.is-top{cursor:grab}
+.deck.grabbing .card-x.is-top{will-change:transform}
 .ph{position:relative;width:100%;height:100%;overflow:hidden;background:#E9D5C9}
-.ph-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(26px) saturate(1.15) brightness(.92);transform:scale(1.06)}
+.ph-bg{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(14px);transform:scale(1.05)}
 .ph-img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain}
+.ph-vid{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;background:#1D1512}
+.ph-vid[hidden],.ph-img[hidden],.ph-bg[hidden]{display:none}
+.ph.is-video{background:#1D1512}
 .ph::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -40px 60px -40px rgba(60,30,25,.35)}
 .car-foot{display:flex;align-items:center;gap:14px;margin-top:20px;max-width:540px;margin-inline:auto}
@@ -345,7 +358,7 @@ body.in .app{opacity:1}
 .ovl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:22px;visibility:hidden;opacity:0;
   transition:opacity .55s var(--ease),visibility .55s}
 .ovl.open{visibility:visible;opacity:1}
-.ovl-bg{position:absolute;inset:0;background:rgba(58,32,28,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ovl-bg{position:absolute;inset:0;background:rgba(58,32,28,.55)}
 .ovl-card{position:relative;width:100%;max-width:400px;text-align:center;border-radius:var(--r-lg);padding:34px 26px 28px;
   background:linear-gradient(170deg,#FFFCF9,#F9EBE2);border:1px solid rgba(255,255,255,.9);
   box-shadow:0 1px 0 #fff inset,0 30px 80px -30px rgba(50,20,20,.6);
@@ -380,8 +393,9 @@ body.in .app{opacity:1}
 /* ============ mobile nav ============ */
 @media (max-width:860px){
   .nav{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;margin:0;padding:0 10px;z-index:50}
-  .nav-inner{width:100%;max-width:460px;margin:0 auto;border-radius:20px;padding:6px;justify-content:space-between}
-  .tab{flex:1;flex-direction:column;gap:3px;padding:8px 2px;font-size:10.5px;border-radius:15px;letter-spacing:.01em}
+  .nav-inner{width:100%;max-width:460px;margin:0 auto;border-radius:20px;padding:6px;justify-content:space-between;box-sizing:border-box;overflow:hidden}
+  .tab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:10.5px;border-radius:15px;letter-spacing:.01em}
+  .tab > span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tab svg{width:20px;height:20px}
   .nav-ind{top:6px;bottom:6px;border-radius:15px}
   .app{padding-bottom:0}
@@ -435,7 +449,7 @@ body.edit [contenteditable]:focus{outline:1px solid var(--rose);background:rgba(
 body.edit .tl li,body.edit .promises li{position:relative;padding-inline-end:30px}
 
 .ebar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;align-items:center;gap:5px;padding:6px;
-  border-radius:16px;background:rgba(52,36,32,.94);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:16px;background:rgba(52,36,32,.94);color:#fff;
   box-shadow:0 14px 34px -14px rgba(40,20,15,.65);font-size:12.5px;max-width:calc(100vw - 16px);overflow-x:auto}
 .ebar-tag{display:flex;align-items:center;gap:5px;padding:0 8px;color:#F3D9C9;font-weight:600;white-space:nowrap}
 .ebtn{height:34px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;font-weight:600;
@@ -471,7 +485,7 @@ body.edit .tl li,body.edit .promises li{position:relative;padding-inline-end:30p
 /* settings sheet */
 .sheet{position:fixed;inset:0;z-index:75;visibility:hidden;opacity:0;transition:opacity .4s var(--ease),visibility .4s}
 .sheet.open{visibility:visible;opacity:1}
-.sheet-bg{position:absolute;inset:0;background:rgba(50,28,24,.34);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.sheet-bg{position:absolute;inset:0;background:rgba(50,28,24,.46)}
 .sheet-panel{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(460px,100%);display:flex;flex-direction:column;
   background:#FFFBF7;box-shadow:20px 0 60px -24px rgba(50,20,15,.5);transform:translateX(26px);opacity:.98;
   transition:transform .45s var(--ease),opacity .35s var(--ease)}
@@ -504,6 +518,12 @@ body.sheet-open{overflow:hidden}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (min-width:861px){.toast{bottom:26px}}
 </style>
+
+/* media badges in the memories editor */
+.mem-cell{position:relative}
+.mem-badge{position:absolute;top:8px;inset-inline-start:8px;font-style:normal;font-size:10px;letter-spacing:.04em;
+  padding:3px 8px;border-radius:99px;background:rgba(30,20,18,.72);color:#FCEFE9;}
+.mem-nothumb{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;background:#2A1D1A;color:#E9CFC7;font-size:22px}
 
 <body class="locked">
 
@@ -1031,7 +1051,12 @@ window.BS = (function(){
   }
 
   /* ---------- memories: stacked card deck ---------- */
-  var idx = 0, built = 0, deckBusy = false;
+  var idx = 0, built = 0, deckBusy = false, memReady = false;
+  function wrap(i){
+    var n = C.memories.items.length;
+    if (!n) return 0;
+    return ((i % n) + n) % n;
+  }
   function cardEl(i){ return $('#track .card-x[data-i="' + i + '"]'); }
   function renderMemories(){
     var track = $('#track');
@@ -1045,10 +1070,12 @@ window.BS = (function(){
       d.innerHTML = '<div class="ph">' +
         '<img class="ph-bg" alt="" aria-hidden="true" draggable="false">' +
         '<img class="ph-img" alt="" draggable="false" loading="lazy" decoding="async">' +
+        '<video class="ph-vid" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video>' +
         '</div>';
       track.appendChild(d);
     });
     built = items.length;
+    memReady = true;
     if (idx > built - 1) idx = Math.max(0, built - 1);
     restyle();
   }
@@ -1056,11 +1083,31 @@ window.BS = (function(){
     var n = C.memories.items.length;
     if (!n) return;
     if (i < 0 || i > n - 1) return;
-    var slide = cardEl(i);
-    if (!slide) return;
+    var card = cardEl(i);
+    if (!card) return;
     var m = C.memories.items[i];
-    var imgs = $$('img', slide);
-    if (imgs[0] && imgs[0].getAttribute('src') !== m.src) { imgs[0].src = m.src; imgs[1].src = m.src; imgs[1].alt = m.cap || ''; }
+    var ph = card.querySelector('.ph');
+    var bg = card.querySelector('.ph-bg');
+    var img = card.querySelector('.ph-img');
+    var vid = card.querySelector('.ph-vid');
+    var isVid = m.type === 'video';
+    if (ph) ph.classList.toggle('is-video', isVid);
+    if (isVid) {
+      if (img) { img.hidden = true; img.removeAttribute('src'); }
+      if (bg) {
+        if (m.poster) { bg.hidden = false; if (bg.getAttribute('src') !== m.poster) bg.src = m.poster; }
+        else { bg.hidden = true; }
+      }
+      if (vid) {
+        vid.hidden = false;
+        vid.poster = m.poster || '';
+        if (vid.getAttribute('src') !== m.src) vid.src = m.src;
+      }
+    } else {
+      if (vid) { try { vid.pause(); } catch (e) {} vid.hidden = true; vid.removeAttribute('src'); }
+      if (img) { img.hidden = false; if (img.getAttribute('src') !== m.src) { img.src = m.src; img.alt = m.cap || ''; } }
+      if (bg) { bg.hidden = false; if (bg.getAttribute('src') !== m.src) bg.src = m.src; }
+    }
   }
   function paintMeta(){
     var n = C.memories.items.length;
@@ -1086,9 +1133,8 @@ window.BS = (function(){
       c.style.opacity = '';
       c.style.zIndex = '';
     });
-    for (var d = 0; d < 3; d++) {
-      var i = idx + d;
-      if (i > n - 1) break;
+    for (var d = 0; d < 3 && d < n; d++) {
+      var i = wrap(idx + d);
       ensure(i);
       var c = cardEl(i);
       if (!c) continue;
@@ -1098,37 +1144,39 @@ window.BS = (function(){
       c.style.opacity = d === 0 ? '1' : (d === 1 ? '0.94' : '0.86');
       if (d === 0) c.classList.add('is-top');
     }
+    $$('#track .card-x').forEach(function(c){
+      var v = c.querySelector('.ph-vid');
+      if (!v || v.hidden) return;
+      if (c.classList.contains('is-top')) { try { v.play().catch(function(){}); } catch (e) {} }
+      else { try { v.pause(); } catch (e) {} }
+    });
     paintMeta();
   }
   function position(){ restyle(); }
-  function canGo(dir){                      /* dir: +1 next, -1 previous */
-    var n = C.memories.items.length;
-    return dir > 0 ? idx < n - 1 : idx > 0;
-  }
+  function canGo(){ return true; }          /* the deck loops forever */
   /* throw the top card off screen, then let the one under it rise */
-  function throwCard(dir){
+  function throwCard(dir){                 /* dir: +1 next card, -1 previous card */
     var top = cardEl(idx);
     if (!top || deckBusy) return;
     deckBusy = true;
     var w = $('#track') ? $('#track').clientWidth : 320;
+    var fly = -dir;                        /* next card -> the top one leaves to the left */
     var cap = $('#cap'), desc = $('#capDesc');
     if (cap) cap.classList.add('fade');
     if (desc) desc.classList.add('fade');
     top.style.zIndex = '30';
     top.style.transition = 'transform .46s cubic-bezier(.22,.61,.36,1), opacity .42s ease';
-    top.style.transform = 'translate(' + (dir * w * 1.25) + 'px, 34px) rotate(' + (dir * 15) + 'deg)';
+    top.style.transform = 'translate(' + (fly * w * 1.25) + 'px, 34px) rotate(' + (fly * 15) + 'deg)';
     top.style.opacity = '0';
     setTimeout(function(){
-      idx += (dir > 0 ? 1 : -1);
-      if (idx < 0) idx = 0;
-      if (idx > C.memories.items.length - 1) idx = C.memories.items.length - 1;
+      idx = wrap(idx + (dir > 0 ? 1 : -1));
       deckBusy = false;
       restyle();
       /* the card that just became the top slides in gently from the throw side */
       var now = cardEl(idx);
       if (now) {
         now.classList.add('no-anim');
-        now.style.transform = 'translateX(' + (-dir * 46) + 'px) scale(0.97)';
+        now.style.transform = 'translateX(' + (dir * 46) + 'px) scale(0.97)';
         now.style.opacity = '0.55';
         requestAnimationFrame(function(){
           now.classList.remove('no-anim');
@@ -1140,13 +1188,18 @@ window.BS = (function(){
       if (desc) desc.classList.remove('fade');
     }, 470);
   }
-  function go(n){
-    var total = C.memories.items.length;
-    if (!total || deckBusy) return;
-    if (n < 0 || n > total - 1) return;          /* no wrap: the deck has two ends */
-    var dir = n > idx ? 1 : -1;
-    if (dir > 0 && !canGo(1)) return;
-    if (dir < 0 && !canGo(-1)) return;
+  function jumpTo(i){
+    var n = C.memories.items.length;
+    if (!n) return;
+    idx = Math.max(0, Math.min(n - 1, i));
+    restyle();
+    var deck = $('#stage');
+    if (deck && deck.scrollIntoView) {
+      try { deck.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+  function step(dir){                       /* dir: +1 next card, -1 previous card */
+    if (!C.memories.items.length || deckBusy) return;
     throwCard(dir);
   }
   function renderMemEditor(){
@@ -1155,8 +1208,11 @@ window.BS = (function(){
     if (!isEditMode) { box.innerHTML = ''; return; }
     var html = '<div class="mem-head">الصور (' + C.memories.items.length + ')</div><div class="mem-grid">';
     C.memories.items.forEach(function(m, i){
+      var isVid = m.type === 'video';
+      var thumb = isVid ? (m.poster || '') : m.src;
+      var badge = isVid ? '<i class="mem-badge">فيديو</i>' : (m.type === 'gif' ? '<i class="mem-badge">GIF</i>' : '');
       html += '<div class="mem-cell">' +
-        '<img src="' + m.src + '" alt="">' +
+        (thumb ? '<img src="' + thumb + '" alt="">' : '<div class="mem-nothumb">▶</div>') + badge +
         '<div class="mem-cell-b">' +
           '<input class="mem-in" data-mfield="cap" data-i="' + i + '" value="' + esc(m.cap || '') + '" placeholder="العنوان">' +
           '<input class="mem-in" data-mfield="desc" data-i="' + i + '" value="' + esc(m.desc || '') + '" placeholder="وصف صغير">' +
@@ -1355,7 +1411,7 @@ window.BS = (function(){
     if (location.hash !== '#' + name) {
       try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
     }
-    if (name === 'zekrayat') { restyle(); }
+    if (name === 'zekrayat') { if (!memReady) renderMemories(); else restyle(); }
     closeOverlay();
   }
 
@@ -1445,10 +1501,6 @@ window.BS = (function(){
     var deck = $('#stage');
     var drag = null, suppressClick = false;
     function deckW(){ return ($('#track') && $('#track').clientWidth) || 320; }
-    function rubber(d){
-      var sign = d < 0 ? -1 : 1, a = Math.abs(d);
-      return sign * Math.min(a <= 26 ? a : 26 + (a - 26) * 0.3, 78);
-    }
     function topCard(){ return cardEl(idx); }
 
     deck.addEventListener('pointerdown', function(e){
@@ -1471,21 +1523,20 @@ window.BS = (function(){
         deck.classList.add('grabbing');
         var top0 = topCard();
         if (top0) top0.style.transition = 'none';
-        var nx0 = cardEl(idx + 1);
+        var nx0 = cardEl(wrap(idx + 1));
         if (nx0) nx0.style.transition = 'none';
       }
       var now = Date.now();
       if (now > drag.lastT) drag.v = (e.clientX - drag.lastX) / (now - drag.lastT);
       drag.lastX = e.clientX; drag.lastT = now;
       drag.dx = dx;
-      var allowed = dx < 0 ? canGo(1) : canGo(-1);
-      var shift = allowed ? dx : rubber(dx);
+      var shift = dx;
       var top = topCard();
       if (top) {
         top.style.transform = 'translate(' + shift + 'px,' + (Math.abs(shift) * 0.05) + 'px) rotate(' + (shift / 26) + 'deg)';
       }
       /* the card underneath rises as the top one moves away */
-      var next = cardEl(idx + 1);
+      var next = cardEl(wrap(idx + 1));
       if (next) {
         var t = Math.min(1, Math.abs(shift) / (deckW() * 0.62));
         next.style.transform = 'translateY(' + (12 * (1 - t)) + 'px) scale(' + (0.955 + 0.045 * t) + ')';
@@ -1502,13 +1553,13 @@ window.BS = (function(){
       if (!wasX) { restyle(); return; }
       var top = topCard();
       if (top) top.style.transition = '';
-      var next = cardEl(idx + 1);
+      var next = cardEl(wrap(idx + 1));
       if (next) next.style.transition = '';
       var w = deckW();
       var far = Math.abs(d.dx) >= w * 0.34;
       var flick = Math.abs(v) > 0.6 && Math.abs(d.dx) > 36;
       var dir = d.dx < 0 ? 1 : -1;              /* swipe left -> next card */
-      if (commit !== false && (far || flick) && canGo(dir)) {
+      if (commit !== false && (far || flick)) {
         throwCard(dir);
       } else {
         restyle();                              /* springs back where it was */
@@ -1527,8 +1578,8 @@ window.BS = (function(){
 
     document.addEventListener('keydown', function(e){
       if (curTab !== 'zekrayat') return;
-      if (e.key === 'ArrowLeft') go(idx + 1);
-      if (e.key === 'ArrowRight') go(idx - 1);
+      if (e.key === 'ArrowLeft') step(1);
+      if (e.key === 'ArrowRight') step(-1);
     });
 
     $('#qNext').addEventListener('click', function(){ nextQuote(); });
@@ -1555,7 +1606,7 @@ window.BS = (function(){
 
     // specks
     var sp = $('#specks');
-    for (var i = 0; i < 14; i++) {
+    for (var i = 0; i < 8; i++) {
       var s = document.createElement('i');
       var sz = 2 + Math.random() * 3;
       s.style.left = (Math.random() * 100) + '%';
@@ -1637,7 +1688,7 @@ window.BS = (function(){
   return {
     C: C, DEFAULTS: DEFAULTS, get: get, set: set, fmt: fmt, esc: esc, serialize: serialize,
     toast: toast, persist: persist, saveSoon: saveSoon, render: render, renderPath: renderPath,
-    renderMemories: renderMemories, renderMemEditor: renderMemEditor, position: position, restyle: restyle,
+    renderMemories: renderMemories, renderMemEditor: renderMemEditor, position: position, restyle: restyle, jumpTo: jumpTo,
     setTab: setTab, moveInd: moveInd, isEdit: function(){ return isEditMode; },
     setEditMode: function(v){ isEditMode = !!v; },
     applyEditability: applyEditability,
@@ -1895,26 +1946,103 @@ window.BS = (function(){
     BS.saveSoon();
   }
 
+  var MAX_VIDEO = 8 * 1024 * 1024;   /* 8 MB — base64 inflates it by a third inside the file */
+  var MAX_GIF = 6 * 1024 * 1024;
+  var MAX_IMG = 25 * 1024 * 1024;
+
+  /* grab a still frame from a video so the card has a blurred backdrop + thumbnail */
+  function makePoster(src, cb){
+    var v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    var done = false;
+    function shot(){
+      if (done) return;
+      done = true;
+      var out = '';
+      try {
+        var w = v.videoWidth || 720, h = v.videoHeight || 1280;
+        var max = 760;
+        if (w > max) { var r = max / w; w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(v, 0, 0, w, h);
+        try { out = cv.toDataURL('image/jpeg', 0.7); } catch (e) { out = ''; }
+      } catch (e) { out = ''; }
+      cb(out);
+    }
+    v.addEventListener('loadeddata', function(){
+      try { v.currentTime = Math.min(0.6, (v.duration || 1) * 0.25); } catch (e) {}
+    });
+    v.addEventListener('seeked', shot);
+    v.addEventListener('error', function(){ if (!done) { done = true; cb(''); } });
+    setTimeout(shot, 1800);
+    v.src = src;
+  }
+
   function onFiles(e){
     var files = e.target.files;
     if (!files || !files.length) return;
     var list = Array.prototype.slice.call(files);
-    var done = 0;
-    BS.toast('بنجهز الصور…');
+    var pending = list.length, added = 0, skipped = 0, addedIdx = -1;
+    BS.toast('بنجهز الميديا…');
+    e.target.value = '';
+
+    function finish(){
+      if (--pending > 0) return;
+      BS.renderMemories();
+      BS.renderMemEditor();
+      BS.persist();
+      if (addedIdx >= 0) BS.jumpTo(addedIdx);
+      if (added) BS.toast('ضفنا ' + added + (skipped ? ' و سيبنا ' + skipped + ' كبير أوي' : '') + ' ✓');
+      else if (skipped) BS.toast('الملف كبير — خليه أصغر من 8 ميجا للفيديو أو 6 للـGIF');
+    }
+    function push(item){
+      C().memories.items.push(item);
+      addedIdx = C().memories.items.length - 1;
+      added++;
+      finish();
+    }
+
     list.forEach(function(file){
-      var fr = new FileReader();
-      fr.onload = function(){
-        BS.downscale(fr.result, function(uri){
-          C().memories.items.push({ src: uri, cap: 'ذكرى جديدة', desc: '' });
-          done++;
-          if (done === list.length) {
-            BS.renderMemories();
-            BS.persist();
-            BS.toast('ضفنا ' + done + ' صورة ✓');
-          }
-        });
-      };
-      fr.readAsDataURL(file);
+      var type = file.type || '';
+      var name = (file.name || '').toLowerCase();
+
+      if (/^video\//.test(type) || /\.(mp4|webm|mov|m4v)$/.test(name)) {
+        if (file.size > MAX_VIDEO) { skipped++; finish(); return; }
+        var fv = new FileReader();
+        fv.onload = function(){
+          makePoster(fv.result, function(poster){
+            push({ type: 'video', src: fv.result, poster: poster, cap: 'فيديو جديد', desc: '' });
+          });
+        };
+        fv.onerror = function(){ skipped++; finish(); };
+        fv.readAsDataURL(file);
+        return;
+      }
+
+      if (type === 'image/gif' || /\.gif$/.test(name)) {
+        if (file.size > MAX_GIF) { skipped++; finish(); return; }
+        var fg = new FileReader();
+        fg.onload = function(){ push({ type: 'gif', src: fg.result, cap: 'صورة متحركة', desc: '' }); };
+        fg.onerror = function(){ skipped++; finish(); };
+        fg.readAsDataURL(file);
+        return;
+      }
+
+      if (/^image\//.test(type) || /\.(jpe?g|png|webp|avif|heic)$/.test(name)) {
+        if (file.size > MAX_IMG) { skipped++; finish(); return; }
+        var fi = new FileReader();
+        fi.onload = function(){
+          BS.downscale(fi.result, function(uri){
+            push({ type: 'img', src: uri, cap: 'ذكرى جديدة', desc: '' });
+          });
+        };
+        fi.onerror = function(){ skipped++; finish(); };
+        fi.readAsDataURL(file);
+        return;
+      }
+
+      skipped++; finish();   /* anything else is ignored */
     });
   }
 
